@@ -1,18 +1,19 @@
 # prova-mongodb
 
-A database resource plugin for [Prova](https://github.com/prova-rs/prova) — MongoDB — docker-exec over the mongosh CLI, zero native code.
+A MongoDB package for [Prova](https://github.com/prova-rs/prova): it provisions a MongoDB database
+for a test and drives it over the `mongosh` CLI, with no native code.
 
-A **docker-exec** plugin: zero native code. It provisions an ephemeral `mongo` container, waits
+A **docker-exec** package. It provisions an ephemeral `mongo` container, waits
 for readiness, and drives the CLI already in the image (`mongosh`) — all through Prova's
 `prova.containerized` + `container:run` SDK. Documents and queries are plain Lua tables (encoded to
 JSON on the way in, EJSON-parsed on the way out).
 
 ## Use it
 
-Declare the plugin in your `prova.toml`:
+Declare the package in your `prova.toml` (prova 0.30 or later):
 
 ```toml
-[plugins]
+[dependencies]
 mongodb = "prova-rs/prova-mongodb@v1"   # org/repo shorthand (fetched, pinned, cached)
 ```
 
@@ -52,19 +53,32 @@ either through the app's API (black-box) or directly with the client here.
   - `drop(coll)` — drop a collection.
   - `eval(js)` — evaluate arbitrary JS (escape hatch).
 
-`opts`: `database` (default `prova`), plus `image`, `tag` (default `7`), `timeout` — the
-`prova.containerized` options.
+`opts`: `database` (default `prova`), plus `tag` (default `7`), `image` (a whole reference such as
+`mongo:8`), and `timeout`, the `prova.containerized` options. Don't combine `image` and `tag`: prova
+ignores `tag` when `image` is set.
 
 ## Requirements
 
 Docker at test time. Gate tests with `requires = { "docker" }` so they skip cleanly where the daemon
 is absent.
 
+## Design
+
+The package's contract lives in [`docs/design/contract.md`](docs/design/contract.md), declared as
+Prova's spec source in `prova.toml`. Each normative statement there carries a `<!-- claim: id -->`
+anchor, and each proof in `tests/` names the claims it proves with `covers`. CI fails if a claim
+has no passing proof, or a proof has no claim.
+
 ## Develop
 
 ```bash
-prova                          # runs tests/ against ./mongodb.lua (needs Docker)
-prova plugin lint mongodb.lua
+prova                           # run tests/ against ./mongodb.lua (needs Docker)
+prova package lint mongodb.lua  # check the namespacing grammar
+prova attest                    # every claim proven by a proof that passed in the last run
+prova specs backfill            # every proof backed by a claim
 ```
+
+When you change the API, update the contract first, then the proof that covers the claim, then the
+code.
 
 MIT licensed.

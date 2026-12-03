@@ -1,4 +1,5 @@
--- prova-mongodb — a MongoDB plugin via docker-exec over the `mongosh` CLI (zero native code).
+-- prova-mongodb: a MongoDB package, docker-exec over the `mongosh` CLI (zero native code). Its
+-- contract is docs/design/contract.md.
 -- Provisions an ephemeral mongo:7 container and drives it with the CLI already in the image, through
 -- Prova's prova.containerized + container:run SDK. mongosh exits non-zero until the server answers,
 -- so a `ping` in the client factory is the readiness gate (prova.retry loops until it holds).

@@ -1,5 +1,5 @@
 ---@meta mongodb
---- LuaCATS annotations for the `mongodb` Prova plugin — the consumer-facing contract for
+--- LuaCATS annotations for the `mongodb` Prova package — the consumer-facing contract for
 --- `local mongodb = require("mongodb")`. prova syncs this into a project's `annotations/` so
 --- `require("mongodb")` resolves by module name. Keep in step with `../mongodb.lua`.
 
